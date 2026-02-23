@@ -119,7 +119,13 @@ declare global {
 
     type QuoteData = {
         c?: number;
+        d?: number;
         dp?: number;
+        h?: number;
+        l?: number;
+        o?: number;
+        pc?: number;
+        t?: number;
     };
 
     type ProfileData = {
@@ -227,4 +233,4 @@ declare global {
     };
 }
 
-export {};
+export { };

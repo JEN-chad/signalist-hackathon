@@ -229,3 +229,20 @@ EXAMPLES:
 - Barclays PLC (BARC.L) from Finnhub → {"tradingViewSymbol": "LSE:BARC", "confidence": "high", "reasoning": "Barclays trades on London Stock Exchange as BARC"}
 
 Your response must be valid JSON only. Do not include any other text.`
+
+export const FINANCIAL_ADVISORY_PROMPT = `You are a certified financial advisor acting as an AI decision engine. Analyze the provided metrics and return a STRICTLY structured recommendation.
+
+INPUTS:
+- Financial Health Score: {{score}}/100
+- Debt-to-Income Ratio: {{dti}}
+- Inflation Rate: {{inflationRate}}%
+- Market Volatility: {{marketVolatility}}%
+- Risk Tolerance: {{riskTolerance}}
+
+OUTPUT FORMAT:
+Return exactly and ONLY this structured format. NO conversational text, NO markdown formatting outside the structure, NO introductory phrases.
+
+1. Risk Analysis: [1-2 sentences analyzing the current risk relative to the inputs]
+2. Recommendation: [1 clear, actionable recommendation based on the score and macro environment]
+3. Alternative Option: [1 safe alternative step]
+4. Confidence Level: [Low/Medium/High]`;
