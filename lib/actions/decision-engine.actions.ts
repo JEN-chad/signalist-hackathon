@@ -120,24 +120,53 @@ export async function simulatePurchaseImpact(
 export async function getFinancialDashboardData() {
     try {
         const mongoose = await connectToDatabase();
-        const db = mongoose.connection.db;
-        if (!db) throw new Error("Mongoose connection failed");
+        if (process.env.NODE_ENV === "development") {
+            console.log("Connected DB:", mongoose.connection.name);
+        }
 
         const session = await auth.api.getSession({ headers: await headers() });
         const userEmail = session?.user?.email;
-        if (!userEmail) return null;
+        const userId = session?.user?.id;
 
-        const user = await db.collection("user").findOne<{ _id?: unknown; id?: string }>({ email: userEmail });
-        if (!user) return null;
+        if (process.env.NODE_ENV === "development") {
+            console.log("Session User ID:", userId);
+        }
 
-        const userId = (user.id as string) || String(user._id || '');
-        if (!userId) return null;
+        if (!userId) {
+            throw new Error("User session not found");
+        }
+
+        if (process.env.NODE_ENV === "development") {
+            const allProfiles = await FinancialProfile.find().lean();
+            console.log("All Profiles:", allProfiles);
+        }
 
         const profileDoc = await FinancialProfile.findOne({ userId }).lean();
+
+        if (process.env.NODE_ENV === "development") {
+            console.log("Filtered Profile:", profileDoc);
+        }
+
         const macroDoc = await MacroSnapshot.findOne().sort({ createdAt: -1 }).lean();
 
-        // If no profile or no macro doc yet, return null
-        if (!profileDoc || !macroDoc) return null;
+        if (process.env.NODE_ENV === "development") {
+            console.log("Macro Snapshot:", macroDoc);
+        }
+
+        // If no profile or no macro doc yet, return graceful fallback
+        if (!profileDoc || !macroDoc) {
+            return {
+                health: {
+                    score: 0,
+                    dti: 0,
+                    emergencyMonths: 0,
+                    defensiveMode: false
+                },
+                profile: { riskTolerance: 'medium' },
+                macro: { inflationRate: 0, interestRate: 0, marketVolatility: 0 },
+                error: "Profile not found"
+            };
+        }
 
         const profile: ProfileData = {
             monthlyIncome: profileDoc.monthlyIncome,
@@ -165,6 +194,16 @@ export async function getFinancialDashboardData() {
         };
     } catch (e) {
         console.error("Error fetching financial dashboard data:", e);
-        return null;
+        return {
+            health: {
+                score: 0,
+                dti: 0,
+                emergencyMonths: 0,
+                defensiveMode: false
+            },
+            profile: { riskTolerance: 'medium' },
+            macro: { inflationRate: 0, interestRate: 0, marketVolatility: 0 },
+            error: "Profile not found"
+        };
     }
 }

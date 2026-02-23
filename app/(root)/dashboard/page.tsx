@@ -3,14 +3,25 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, ShieldAlert, Activity } from 'lucide-react';
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
     const data = await getFinancialDashboardData();
 
-    if (!data) {
+    if (!data || ('error' in data && data.error)) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[50vh] p-8">
                 <h2 className="text-xl font-semibold mb-2">No Financial Data Available</h2>
-                <p className="text-muted-foreground">Please complete your financial profile to view the dashboard.</p>
+                <p className="text-muted-foreground">
+                    {data && 'error' in data ? data.error : "Please complete your financial profile to view the dashboard."}
+                </p>
+                {process.env.NODE_ENV === "development" && (
+                    <div className="mt-8 p-4 bg-muted text-sm rounded-md border text-center">
+                        <p className="font-semibold mb-1">Developer Notice</p>
+                        <p>Check terminal logs for DB Connection, Session User ID, and Profile Match.</p>
+                        <p className="mt-2 text-muted-foreground">Remove debug logs in decision-engine.actions.ts once resolved.</p>
+                    </div>
+                )}
             </div>
         );
     }
